@@ -1,0 +1,10 @@
+node_modules/
+.next/
+hidden-playbook/
+sources/
+AI_OS/
+asl-vs-jenna/
+scripts/
+*.xlsx
+*.py
+.env*

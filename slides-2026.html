@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASL Channel Stats — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --navy:   #1a2744;
+  --navy-l: #243352;
+  --coral:  #e85d3b;
+  --cream:  #fff8e7;
+  --muted:  #e8dfd0;
+  --gold:   #d4af37;
+  --green:  #10b981;
+}
+html, body { width:100%; height:100%; background:#000; overflow:hidden; font-family:'Inter',sans-serif; }
+
+#deck { width:1920px; height:1080px; transform-origin:top left; position:relative; }
+
+.slide {
+  position:absolute; inset:0;
+  background:var(--navy); color:var(--cream);
+  display:flex; flex-direction:column;
+  padding:60px 88px 48px;
+  opacity:0; pointer-events:none;
+  transition:opacity .9s ease;
+}
+.slide.active { opacity:1; pointer-events:all; }
+
+.slide-label { font-family:'JetBrains Mono',monospace; font-size:17px; color:var(--coral); text-transform:uppercase; letter-spacing:.15em; margin-bottom:10px; }
+.slide-title { font-family:'Bebas Neue',sans-serif; font-size:92px; line-height:.92; }
+.slide-title em { font-style:normal; color:var(--coral); }
+.divider { width:68px; height:4px; background:var(--coral); margin:20px 0; flex-shrink:0; }
+.slide-footer { font-family:'JetBrains Mono',monospace; font-size:14px; color:rgba(232,93,59,.4); text-align:right; margin-top:16px; letter-spacing:.07em; }
+
+/* stat cards */
+.stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; flex:1; align-items:center; }
+.stat-card {
+  background:var(--navy-l); border:1px solid rgba(232,93,59,.22); border-radius:12px;
+  padding:32px 24px; text-align:center;
+  opacity:0; transform:translateY(26px);
+  transition:opacity .75s ease, transform .75s ease;
+}
+.stat-card.in { opacity:1; transform:none; }
+.stat-card:nth-child(1){transition-delay:.08s}
+.stat-card:nth-child(2){transition-delay:.2s}
+.stat-card:nth-child(3){transition-delay:.33s}
+.stat-card:nth-child(4){transition-delay:.46s}
+.stat-val { font-family:'JetBrains Mono',monospace; font-size:72px; font-weight:700; color:var(--coral); line-height:1; }
+.stat-lbl { font-family:'JetBrains Mono',monospace; font-size:15px; text-transform:uppercase; letter-spacing:.11em; color:var(--muted); margin-top:14px; line-height:1.5; }
+
+/* chart area */
+.cw { flex:1; position:relative; min-height:0; }
+
+/* top-10 */
+.vlist { flex:1; display:flex; flex-direction:column; gap:14px; justify-content:center; }
+.vitem { display:flex; align-items:center; gap:20px; opacity:0; transform:translateX(-14px); transition:opacity .55s ease, transform .55s ease; }
+.vitem.in { opacity:1; transform:none; }
+.vrank { font-family:'Bebas Neue',sans-serif; font-size:32px; color:rgba(232,93,59,.35); width:48px; text-align:right; flex-shrink:0; }
+.vbg { flex:1; height:42px; background:var(--navy-l); border-radius:4px; overflow:hidden; }
+.vfill { height:100%; width:0; background:linear-gradient(90deg,var(--coral),rgba(232,93,59,.5)); border-radius:4px; transition:width 1.8s cubic-bezier(.22,1,.36,1); }
+.vviews { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:17px; color:var(--cream); width:82px; text-align:right; flex-shrink:0; }
+.vtitle { font-size:17px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:640px; flex-shrink:0; }
+
+/* two-col */
+.tcol { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:48px; min-height:0; }
+.clbl { font-family:'JetBrains Mono',monospace; font-size:17px; color:var(--muted); text-transform:uppercase; letter-spacing:.09em; margin-bottom:12px; }
+
+/* nav */
+#nav { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); display:flex; gap:9px; z-index:100; }
+.dot { width:8px; height:8px; border-radius:50%; background:rgba(255,248,231,.18); cursor:pointer; transition:background .3s; }
+.dot.on { background:var(--coral); }
+
+/* hero deco */
+.ring { position:absolute; border:1px solid rgba(232,93,59,.1); border-radius:50%; }
+
+/* badge */
+.badge { font-family:'JetBrains Mono',monospace; font-size:13px; padding:3px 10px; border-radius:3px; text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 0 TITLE -->
+<div class="slide" id="s0">
+  <div class="ring" style="width:860px;height:860px;top:-240px;right:-200px"></div>
+  <div class="ring" style="width:380px;height:380px;bottom:60px;left:540px"></div>
+  <div style="position:relative;z-index:1;margin-top:auto;margin-bottom:auto">
+    <div class="slide-label">Growing Up in Scientology · YouTube</div>
+    <div class="slide-title" style="font-size:158px;line-height:.88"><em>2026</em><br>Year So Far</div>
+    <div class="divider"></div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:26px;color:var(--muted);line-height:1.7">January 1 – March 21, 2026<br>Channel performance data</div>
+  </div>
+</div>
+
+<!-- 1 OVERVIEW -->
+<div class="slide" id="s1">
+  <div class="slide-label">Overview</div>
+  <div class="slide-title">By the <em>Numbers</em></div>
+  <div class="divider"></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val" id="c-vid">0</div><div class="stat-lbl">Videos<br>Published</div></div>
+    <div class="stat-card"><div class="stat-val" id="c-views">0</div><div class="stat-lbl">Total Public<br>Views</div></div>
+    <div class="stat-card"><div class="stat-val" id="c-avg">0</div><div class="stat-lbl">Avg Views<br>per Video</div></div>
+    <div class="stat-card"><div class="stat-val">255K</div><div class="stat-lbl">Subscribers<br>Mar 2026</div></div>
+  </div>
+  <div class="slide-footer">Jan–Mar 2026 · Public content only</div>
+</div>
+
+<!-- 2 MONTHLY VIEWS -->
+<div class="slide" id="s2">
+  <div class="slide-label">Monthly Performance</div>
+  <div class="slide-title">Views per <em>Month</em></div>
+  <div class="divider"></div>
+  <div class="cw"><canvas id="ch-mv"></canvas></div>
+  <div class="slide-footer">Public videos only · Mar partial (to Mar 21)</div>
+</div>
+
+<!-- 3 VIDEOS + AVG -->
+<div class="slide" id="s3">
+  <div class="slide-label">Monthly Performance</div>
+  <div class="slide-title">Videos &amp; <em>Average Views</em></div>
+  <div class="divider"></div>
+  <div class="tcol">
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="clbl">Videos Published</div>
+      <div class="cw"><canvas id="ch-vpub"></canvas></div>
+    </div>
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="clbl">Avg Views per Video</div>
+      <div class="cw"><canvas id="ch-avgv"></canvas></div>
+    </div>
+  </div>
+  <div class="slide-footer">Mar partial (to Mar 21)</div>
+</div>
+
+<!-- 4 VIEWS vs ENGAGEMENT -->
+<div class="slide" id="s4">
+  <div class="slide-label">Top 15 Videos · Views vs Likes</div>
+  <div class="slide-title">Views <em>≠</em> Engagement</div>
+  <div class="divider"></div>
+  <div class="cw"><canvas id="ch-vle"></canvas></div>
+  <div class="slide-footer">Bars = views · Line = likes · High views / low likes = casual or viral audience</div>
+</div>
+
+<!-- 5 ENGAGEMENT BY MONTH -->
+<div class="slide" id="s5">
+  <div class="slide-label">Engagement</div>
+  <div class="slide-title">Likes &amp; <em>Comments</em></div>
+  <div class="divider"></div>
+  <div class="cw"><canvas id="ch-eng"></canvas></div>
+  <div class="slide-footer">Public videos · Jan–Mar 2026</div>
+</div>
+
+<!-- 6 TOP 10 -->
+<div class="slide" id="s6">
+  <div class="slide-label">Top Videos</div>
+  <div class="slide-title">Most Viewed <em>Jan–Mar 2026</em></div>
+  <div class="divider" style="margin:12px 0 18px"></div>
+  <div class="vlist" id="vlist"></div>
+  <div class="slide-footer">Public videos only</div>
+</div>
+
+<!-- 7 CATEGORIES -->
+<div class="slide" id="s7">
+  <div class="slide-label">Content Mix</div>
+  <div class="slide-title">By <em>Category</em></div>
+  <div class="divider"></div>
+  <div style="flex:1;display:flex;gap:52px;align-items:center;min-height:0">
+    <!-- donut -->
+    <div style="width:520px;height:520px;flex-shrink:0;position:relative">
+      <canvas id="ch-cat"></canvas>
+    </div>
+    <!-- legend -->
+    <div id="cat-leg" style="display:flex;flex-direction:column;gap:17px;justify-content:center"></div>
+    <!-- big percentages — appear after chart -->
+    <div style="display:flex;flex-direction:column;gap:32px;justify-content:center;margin-left:auto;flex-shrink:0">
+      <div class="cat-pct" style="text-align:right;opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:130px;color:var(--coral);line-height:1" id="pct-drama">44%</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:17px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:4px">Drama content</div>
+      </div>
+      <div class="cat-pct" style="text-align:right;opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease;transition-delay:.2s">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:130px;color:#e07b5f;line-height:1" id="pct-rec">22%</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:17px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:4px">Recycled SCN</div>
+      </div>
+      <div class="cat-pct" style="text-align:right;opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease;transition-delay:.4s">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:130px;color:var(--gold);line-height:1" id="pct-hate">13%</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:17px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:4px">Hate / SPTV</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">32 of 70 videos categorised · % of categorised videos</div>
+</div>
+
+<!-- 8 PAYWALL -->
+<div class="slide" id="s8">
+  <div class="slide-label">Content Access</div>
+  <div class="slide-title">Public vs <em>Paywalled</em></div>
+  <div class="divider"></div>
+  <div style="flex:1;display:flex;gap:72px;align-items:center;min-height:0">
+    <!-- bigger donut -->
+    <div style="width:440px;height:440px;flex-shrink:0;position:relative">
+      <canvas id="ch-pay"></canvas>
+    </div>
+    <!-- right side -->
+    <div style="display:flex;flex-direction:column;gap:28px;flex:1">
+      <!-- numbers -->
+      <div style="display:flex;gap:64px">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:90px;font-weight:700;color:var(--coral);line-height:1">65</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:18px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:6px">Public videos</div>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:90px;font-weight:700;color:var(--gold);line-height:1">5</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:18px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:6px">Members-only</div>
+        </div>
+      </div>
+      <!-- members video list -->
+      <div>
+        <div class="clbl" style="margin-bottom:14px;border-bottom:1px solid rgba(232,93,59,.2);padding-bottom:10px">Members-only content (Jan–Mar 2026)</div>
+        <div style="display:flex;flex-direction:column;gap:10px" id="members-list"></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">Jan–Mar 2026 · 70 total videos</div>
+</div>
+
+<!-- 9 LAST MONTH OVERVIEW -->
+<div class="slide" id="s9">
+  <div class="slide-label">Feb 20 – Mar 21 · Zoom: last 30 days</div>
+  <div class="slide-title">Last <em>Month</em></div>
+  <div class="divider"></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val" id="c-ls">0</div><div class="stat-lbl">Live<br>Streams</div></div>
+    <div class="stat-card"><div class="stat-val" id="c-lsv">0</div><div class="stat-lbl">Total<br>Views</div></div>
+    <div class="stat-card"><div class="stat-val" id="c-lsa">0</div><div class="stat-lbl">Avg Views<br>per Stream</div></div>
+    <div class="stat-card"><div class="stat-val" id="c-lsp">0</div><div class="stat-lbl">Peak<br>Stream</div></div>
+  </div>
+  <div class="slide-footer">Livestreams only · Full Jan 2026 data covered in earlier slides</div>
+</div>
+
+<!-- 10 LAST MONTH: TOP STREAMS SORTED -->
+<div class="slide" id="s10">
+  <div class="slide-label">Feb 20 – Mar 21 · Top Streams</div>
+  <div class="slide-title">Streams <em>Ranked</em></div>
+  <div class="divider" style="margin:12px 0 16px"></div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:10px;overflow:hidden" id="stream-list"></div>
+  <div class="slide-footer">22 livestreams sorted by views · category colour-coded</div>
+</div>
+
+<!-- 11 VIEWS + LIKES OVERLAY -->
+<div class="slide" id="s11">
+  <div class="slide-label">Feb 20 – Mar 21 · Views vs Likes per Stream</div>
+  <div class="slide-title">Views <em>vs</em> Likes</div>
+  <div class="divider"></div>
+  <div class="cw"><canvas id="ch-vl"></canvas></div>
+  <div class="slide-footer">Bars = total views (left axis) · Line = likes (right axis) · Gap = low engagement relative to reach</div>
+</div>
+
+<!-- 12 FULL HISTORY -->
+<div class="slide" id="s12">
+  <div class="slide-label">Channel History · Aug 2022 – Mar 2026</div>
+  <div class="slide-title">Viewership <em>Over Time</em></div>
+  <div class="divider"></div>
+  <div class="cw"><canvas id="ch-hist"></canvas></div>
+  <div class="slide-footer">Views gained per 4-week snapshot · with trend line · Sep 2023 spike = Danny Masterson sentencing</div>
+</div>
+
+<!-- 13 ANALYSIS -->
+<div class="slide" id="s13">
+  <div class="slide-label">Key Findings · Jan–Mar 2026</div>
+  <div class="slide-title" style="font-size:80px">2026 <em>Analysis</em></div>
+  <div class="divider"></div>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-content:start">
+
+    <div class="finding-card" style="background:var(--navy-l);border:1px solid rgba(232,93,59,.25);border-radius:10px;padding:32px 36px;opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease;transition-delay:.1s">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--coral);margin-bottom:10px">Content Mix</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--cream);line-height:1;margin-bottom:10px">78% Drama, Recycled <em>or</em> Hate</div>
+      <div style="font-size:16px;color:var(--muted);line-height:1.6">Of the 32 categorised videos, 25 fall into drama, recycled Scientology content, or targeted hate. Only 2 are classified as original advocacy material.</div>
+    </div>
+
+    <div class="finding-card" style="background:var(--navy-l);border:1px solid rgba(212,175,55,.25);border-radius:10px;padding:32px 36px;opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease;transition-delay:.25s">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:10px">Views vs Engagement</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--cream);line-height:1;margin-bottom:10px">73:1 Views-to-Likes ratio on top video</div>
+      <div style="font-size:16px;color:var(--muted);line-height:1.6">The most-watched video (65K views) had only 905 likes — a 73:1 ratio. Trial content performed at ~10:1, suggesting a deeper, more invested audience for legal updates.</div>
+    </div>
+
+    <div class="finding-card" style="background:var(--navy-l);border:1px solid rgba(16,185,129,.2);border-radius:10px;padding:32px 36px;opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease;transition-delay:.4s">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--green);margin-bottom:10px">Monthly Trend</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--cream);line-height:1;margin-bottom:10px">Views down 53% from Jan to Feb</div>
+      <div style="font-size:16px;color:var(--muted);line-height:1.6">January delivered 542K public views across 30 videos. February dropped to 252K (24 videos). March (partial) shows partial recovery driven by the not-guilty verdict on March 4.</div>
+    </div>
+
+    <div class="finding-card" style="background:var(--navy-l);border:1px solid rgba(167,139,250,.25);border-radius:10px;padding:32px 36px;opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease;transition-delay:.55s">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:#a78bfa;margin-bottom:10px">Subscriber Ceiling</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--cream);line-height:1;margin-bottom:10px">Stuck at 255K since Feb 2026</div>
+      <div style="font-size:16px;color:var(--muted);line-height:1.6">The channel peaked at 253K in Nov 2025 and reached 255K in Feb 2026 — growth has flatlined. Compare to the Sep 2023 spike when the Danny Masterson sentencing added 36K subscribers in a single period.</div>
+    </div>
+
+  </div>
+  <div class="slide-footer">Jan 1 – Mar 21, 2026 · Based on 70 published videos</div>
+</div>
+
+</div><!-- #deck -->
+<div id="nav"></div>
+
+<script>
+/* ── scale ── */
+const deck=document.getElementById('deck');
+function scale(){const s=Math.min(innerWidth/1920,innerHeight/1080);deck.style.transform=`scale(${s})`;deck.style.left=((innerWidth-1920*s)/2)+'px';deck.style.top=((innerHeight-1080*s)/2)+'px';}
+addEventListener('resize',scale);scale();
+
+/* ── nav ── */
+const TOTAL=14;
+const nav=document.getElementById('nav');
+for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='dot';d.onclick=()=>goTo(i);nav.appendChild(d);}
+let cur=0;const inited=new Set();
+
+function goTo(n){
+  document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('active',i===n));
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===n));
+  cur=n;
+  setTimeout(()=>boot(n),700); // wait for slide fade before animating charts
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ')goTo(Math.min(cur+1,TOTAL-1));
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')goTo(Math.max(cur-1,0));
+});
+
+/* ── Chart.js defaults ── */
+Chart.defaults.color='#e8dfd0';
+Chart.defaults.font.family="'JetBrains Mono',monospace";
+Chart.defaults.font.size=16;
+const C={coral:'#e85d3b',navyL:'#243352',cream:'#fff8e7',muted:'#e8dfd0',gold:'#d4af37',green:'#10b981',purple:'#a78bfa'};
+
+// Base bar options — bars grow from bottom by default in Chart.js
+function barOpts(dur=2600,extra={}){
+  return {
+    responsive:true, maintainAspectRatio:false,
+    animation:{duration:dur, easing:'easeOutQuart'},
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:16}}},
+      y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:15}}}
+    },
+    ...extra
+  };
+}
+
+/* ── counter ── */
+function count(id,end,dur=2600,suffix=''){
+  const el=document.getElementById(id);
+  const t0=Date.now();
+  (function tick(){
+    const p=Math.min((Date.now()-t0)/dur,1);
+    const v=(1-Math.pow(1-p,3))*end;
+    el.textContent=Math.floor(v).toLocaleString('en-US')+suffix;
+    if(p<1)requestAnimationFrame(tick);
+  })();
+}
+
+/* ── data ── */
+const TOP10=[
+  {v:65693,t:'Crashing Scientology base with Tom Cruise and John Travolta'},
+  {v:44359,t:'NOT GUILTY!! LETS GET OUR PROTEST ON!!'},
+  {v:38549,t:'The President of Scientology died yesterday'},
+  {v:37492,t:"Exposing Relatable Reese's LIES and DECEPTION"},
+  {v:35088,t:'Priscilla Presley confronted about shocking abuse allegations'},
+  {v:30242,t:'Largest Scientology protest in the galactic confederacy!'},
+  {v:27281,t:'NOT GUILTY VERDICT! SCIENTOLOGY LOSES TRIAL OF THE CENTURY!'},
+  {v:27002,t:'Huge Scientology protest with Tom Cruise!'},
+  {v:26265,t:"I'm back! Let's raid the Scientology base!"},
+  {v:25667,t:'Protesting Scientology with Tom Cruise and John Travolta'},
+];
+
+const TOP15_L=['Tom Cruise NYE crash','NOT GUILTY! Protest','SCN President died',"Relatable Reese's lies",'Priscilla Presley','Largest SCN protest','NOT GUILTY Verdict','Huge protest + TC',"I'm back! Raid SCN!",'Protest w/ TC+Travolta','Will Smith + SCN','Grant Cardone meltdown','SCN takeover TPUSA','SCN exec + TikTok','Tom Cruise left SCN!'];
+const TOP15_V=[65693,44359,38549,37492,35088,30242,27281,27002,26265,25667,25565,23116,22653,22548,20650];
+const TOP15_K=[905,1729,2775,2606,2236,909,2655,953,980,1036,1783,1339,1492,1614,854];
+
+const CAT=[
+  {l:'Drama / SPTV',n:11,c:C.coral},
+  {l:'Recycled SCN',n:7,c:'#e07b5f'},
+  {l:'Hate / SPTV',n:4,c:C.gold},
+  {l:'Pizza Donut Party',n:4,c:C.green},
+  {l:'Drama/Gossip SCN',n:3,c:'#7c8ef7'},
+  {l:'Original SCN',n:2,c:C.purple},
+  {l:'Misc',n:1,c:'#60a5fa'},
+];
+
+const MEMBERS=[
+  {date:'Mar 16',title:'Nora Ames in FULL NARC COLLAPSE',cat:'Hate/SPTV',likes:477,comments:86},
+  {date:'Mar 9', title:'ZERO DARK NORA AMES FULLY EXPOSED',cat:'Hate/SPTV',likes:421,comments:163},
+  {date:'Mar 8', title:'ZERO DARK NORA: The Narc Meltdown Everyone Saw Coming',cat:'Hate/SPTV',likes:402,comments:139},
+  {date:'Mar 5', title:'LIVE Q&A - Members Only',cat:'Drama/SPTV',likes:348,comments:88},
+  {date:'Feb 25',title:'NORA AMES EXPOSED AS A SCIENTOLOGY OPERATIVE',cat:'Hate/SPTV',likes:349,comments:167},
+];
+
+// Last month streams sorted by views (for slide 10)
+const LS_SORTED=[
+  {date:'Mar 7', v:44359,k:1729,cat:'Pizza Donut Party',t:'NOT GUILTY!! LETS GET OUR PROTEST ON!!'},
+  {date:'Mar 4', v:27281,k:2655,cat:'Drama/SPTV',t:'NOT GUILTY VERDICT! SCIENTOLOGY LOSES TRIAL OF THE CENTURY!'},
+  {date:'Mar 3', v:19681,k:1827,cat:'Drama/SPTV',t:"I'M GOING TO PRISON TOMORROW"},
+  {date:'Mar 20',v:20650,k:854, cat:'Pizza Donut Party',t:'Tom Cruise has left Scientology! Friday night protest!'},
+  {date:'Mar 4', v:15726,k:2133,cat:'Drama/SPTV',t:'NOT GUILTY!!!!'},
+  {date:'Mar 9', v:15783,k:1479,cat:'Drama/SPTV',t:"THE VIDEO THE JUDGE DIDN'T WANT YOU TO SEE!"},
+  {date:'Mar 17',v:14638,k:1191,cat:'Drama/SPTV',t:'TIME TO SPILL ALL THE TEA! | LIVE Q&A'},
+  {date:'Feb 25',v:13805,k:1276,cat:'Drama/SPTV',t:"I CAN'T TAKE IT ANYMORE!"},
+  {date:'Feb 27',v:13147,k:1385,cat:'Drama/SPTV',t:"I'M FREE! NO JAIL!"},
+  {date:'Feb 26',v:13661,k:1355,cat:'Recycled SCN',t:'Scientology defeated in court today'},
+  {date:'Feb 22',v:12063,k:973, cat:'Recycled SCN',t:'Lawsuit Against David Miscavige Scheduled for Oral Arguments'},
+  {date:'Mar 2', v:10157,k:1056,cat:'Drama/SPTV',t:'Scientology agent FULLY EXPOSED with receipts'},
+  {date:'Feb 27',v:10662,k:613, cat:'Pizza Donut Party',t:"No jail! Let's raid the Scientology base!"},
+  {date:'Mar 6', v:9837, k:974, cat:'Recycled SCN',t:'Jenna Miscavige Names 28 Kids Trafficked by Scientology'},
+  {date:'Feb 22',v:8995, k:719, cat:'Recycled SCN',t:'Scientology taking over Tarpon Springs, FL'},
+  {date:'Mar 20',v:8830, k:1060,cat:'Drama/SPTV',t:'My sincere apologies to Scott Hochstetter'},
+  {date:'Feb 20',v:6478, k:639, cat:'Pizza Donut Party',t:"Oh it's on like Donkey Kong!!!"},
+  {date:'Feb 23',v:6329, k:732, cat:'Recycled SCN',t:'Two Politicians EXPOSED as Scientology Operatives'},
+  {date:'Feb 21',v:6086, k:566, cat:'Recycled SCN',t:'Scientologist VS. Ex-Scientologist Debate on Massive Podcast'},
+  {date:'Feb 23',v:5795, k:543, cat:'Original SCN',t:'Ex-Scientology Staff Member from Scotland | AMIR ESSALHI'},
+  {date:'Feb 20',v:4650, k:660, cat:'Pizza Donut Party',t:'Biggest Scientology protest in the Galactic Confederacy AND TOM CRUISE!!!'},
+  {date:'Feb 26',v:7961, k:853, cat:'Recycled SCN',t:'The COLLAPSE of Scientology in Puerto Rico'},
+];
+LS_SORTED.sort((a,b)=>b.v-a.v);
+
+// Chronological for views+likes overlay
+const LS_CHRON_L=['Feb 20','Feb 20','Feb 21','Feb 22','Feb 22','Feb 23','Feb 23','Feb 25','Feb 26','Feb 26','Feb 27','Feb 27','Mar 2','Mar 3','Mar 4','Mar 4','Mar 6','Mar 7','Mar 9','Mar 17','Mar 20','Mar 20'];
+const LS_CHRON_V=[4650,6478,6086,12063,8995,5795,6329,13805,7961,13661,10662,13147,10157,19681,27281,15726,9837,44359,15783,14638,20650,8830];
+const LS_CHRON_K=[660,639,566,973,719,543,732,1276,853,1355,613,1385,1056,1827,2655,2133,974,1729,1479,1191,854,1060];
+
+// Historical views gained per 4-week period
+const H_L=['Aug\'22','Sep\'22','Oct\'22','Nov\'22','Dec\'22','Jan\'23','Feb\'23','Mar\'23','Apr\'23','May\'23','Jun\'23','Jul\'23','Jul\'23','Aug\'23','Sep\'23','Oct\'23','Nov\'23','Dec\'23','Jan\'24','Feb\'24','Mar\'24','Apr\'24','May\'24','Jun\'24','Jul\'24','Jul\'24','Aug\'24','Sep\'24','Oct\'24','Nov\'24','Dec\'24','Jan\'25','Feb\'25','Mar\'25','Apr\'25','May\'25','Jun\'25','Jun\'25','Jul\'25','Aug\'25','Sep\'25','Oct\'25','Nov\'25','Dec\'25','Jan\'26','Feb\'26','Mar\'26'];
+const H_G=[2553000,3091000,6607000,5010000,4252000,4979000,3597000,3274000,2516000,2747000,4314000,2748000,2830000,3557000,10164000,4094000,2588000,2349000,3533000,3604000,2979000,1890000,2229000,2049000,1613000,1370000,1205000,1897000,1637000,1816000,1253000,901000,1233000,1253000,1224000,1277000,1365000,2789000,2626000,1850000,1855000,1947000,1283000,1169000,2479000,1696000,975000];
+
+function linReg(y){const n=y.length,x=y.map((_,i)=>i);const sx=x.reduce((a,b)=>a+b,0),sy=y.reduce((a,b)=>a+b,0),sxy=x.reduce((a,xi,i)=>a+xi*y[i],0),sx2=x.reduce((a,xi)=>a+xi*xi,0);const m=(n*sxy-sx*sy)/(n*sx2-sx*sx),b=(sy-m*sx)/n;return x.map(xi=>m*xi+b);}
+
+const CAT_COLOR={
+  'Drama/SPTV':C.coral,'Pizza Donut Party':C.green,'Recycled SCN':'#e07b5f',
+  'Hate/SPTV':C.gold,'Drama/Gossip SCN':'#7c8ef7','Original SCN':C.purple,'Misc':'#60a5fa','—':'rgba(232,93,59,.35)'
+};
+
+/* ── boot per slide ── */
+function boot(n){
+  if(inited.has(n))return;
+  inited.add(n);
+  ({1:b1,2:b2,3:b3,4:b4,5:b5,6:b6,7:b7,8:b8,9:b9,10:b10,11:b11,12:b12,13:b13}[n]||noop)();
+}
+function noop(){}
+
+/* 1 */
+function b1(){
+  document.querySelectorAll('#s1 .stat-card').forEach(c=>c.classList.add('in'));
+  count('c-vid',65,2000);count('c-views',983882,2800);count('c-avg',15137,2200);
+}
+
+/* 2 */
+function b2(){
+  new Chart(document.getElementById('ch-mv'),{
+    type:'bar',
+    data:{labels:['January','February','March (partial)'],datasets:[{
+      data:[541999,251681,190202],
+      backgroundColor:[C.coral,C.coral,'rgba(232,93,59,.42)'],
+      borderRadius:6,borderSkipped:false
+    }]},
+    options:{...barOpts(2800),
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.raw.toLocaleString('en-US')+' views'}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:22}}},
+              y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v,font:{size:18}}}}
+    }
+  });
+}
+
+/* 3 */
+function b3(){
+  const mk=(id,data,yfmt)=>new Chart(document.getElementById(id),{
+    type:'bar',
+    data:{labels:['Jan','Feb','Mar*'],datasets:[{data,backgroundColor:[C.coral,C.coral,'rgba(232,93,59,.42)'],borderRadius:6,borderSkipped:false}]},
+    options:{...barOpts(2400),maintainAspectRatio:false,
+      scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:20}}},
+              y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:yfmt,font:{size:16}}}}}
+  });
+  mk('ch-vpub',[30,24,11],v=>v);
+  mk('ch-avgv',[18066,10486,17291],v=>v>=1000?(v/1000).toFixed(0)+'K':v);
+}
+
+/* 4 — top 15 views + likes line */
+function b4(){
+  // color bars by engagement ratio: low ratio = high views, low likes = more transparent
+  const colors=TOP15_V.map((v,i)=>{
+    const ratio=v/TOP15_K[i];
+    return ratio>40?'rgba(232,93,59,.5)':ratio>20?'rgba(232,93,59,.7)':C.coral;
+  });
+  new Chart(document.getElementById('ch-vle'),{
+    type:'bar',
+    data:{
+      labels:TOP15_L,
+      datasets:[
+        {type:'bar',label:'Views',data:TOP15_V,backgroundColor:colors,borderRadius:5,borderSkipped:false,yAxisID:'y'},
+        {type:'line',label:'Likes',data:TOP15_K,borderColor:C.gold,borderWidth:3,pointRadius:5,pointBackgroundColor:C.gold,tension:.35,fill:false,yAxisID:'y1'}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:2800,easing:'easeOutQuart'},
+      plugins:{
+        legend:{display:true,labels:{filter:i=>true,boxWidth:16,font:{size:17},color:C.muted,padding:20}},
+        tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw.toLocaleString('en-US')}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:13},maxRotation:35,minRotation:20}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},position:'left',ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v,font:{size:14}},title:{display:true,text:'Views',color:C.coral,font:{size:14}}},
+        y1:{grid:{drawOnChartArea:false},position:'right',ticks:{font:{size:14}},title:{display:true,text:'Likes',color:C.gold,font:{size:14}}}
+      }
+    }
+  });
+}
+
+/* 5 */
+function b5(){
+  new Chart(document.getElementById('ch-eng'),{
+    type:'bar',
+    data:{
+      labels:['January','February','March (partial)'],
+      datasets:[
+        {label:'Likes',data:[35758,20304,15552],backgroundColor:C.coral,borderRadius:6,borderSkipped:false},
+        {label:'Comments',data:[4762,1839,1703],backgroundColor:C.gold,borderRadius:6,borderSkipped:false}
+      ]
+    },
+    options:{...barOpts(2600),
+      plugins:{legend:{display:true,labels:{boxWidth:16,font:{size:19},color:C.muted,padding:20}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:22}}},
+              y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:16}}}}
+    }
+  });
+}
+
+/* 6 */
+function b6(){
+  const list=document.getElementById('vlist');
+  list.innerHTML='';
+  const mx=TOP10[0].v;
+  TOP10.forEach((v,i)=>{
+    const el=document.createElement('div');el.className='vitem';
+    el.innerHTML=`<div class="vrank">${i+1}</div>
+      <div class="vbg"><div class="vfill" data-p="${(v.v/mx*100).toFixed(1)}"></div></div>
+      <div class="vviews">${v.v.toLocaleString('en-US')}</div>
+      <div class="vtitle">${v.t}</div>`;
+    list.appendChild(el);
+    setTimeout(()=>{el.classList.add('in');setTimeout(()=>{el.querySelector('.vfill').style.width=el.querySelector('.vfill').dataset.p+'%';},80);},i*100);
+  });
+}
+
+/* 7 */
+function b7(){
+  new Chart(document.getElementById('ch-cat'),{
+    type:'doughnut',
+    data:{labels:CAT.map(d=>d.l),datasets:[{data:CAT.map(d=>d.n),backgroundColor:CAT.map(d=>d.c),borderColor:'#1a2744',borderWidth:3,hoverOffset:12}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:2600,easing:'easeOutQuart'},plugins:{legend:{display:false}},cutout:'50%'}
+  });
+  // legend items appear during chart animation
+  const leg=document.getElementById('cat-leg');leg.innerHTML='';
+  CAT.forEach((d,i)=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:16px;opacity:0;transition:opacity .6s ease';
+    row.innerHTML=`<div style="width:20px;height:20px;border-radius:3px;background:${d.c};flex-shrink:0"></div>
+      <span style="font-family:JetBrains Mono,monospace;font-size:19px;color:var(--muted);flex:1">${d.l}</span>
+      <span style="font-family:Bebas Neue,sans-serif;font-size:34px;color:${d.c}">${d.n}</span>`;
+    leg.appendChild(row);
+    setTimeout(()=>row.style.opacity='1',i*130+380);
+  });
+  // big percentages appear AFTER chart + legend are done (~3400ms)
+  setTimeout(()=>{
+    document.querySelectorAll('#s7 .cat-pct').forEach(el=>{
+      el.style.opacity='1';
+      el.style.transform='none';
+    });
+  },3400);
+}
+
+/* 8 */
+function b8(){
+  new Chart(document.getElementById('ch-pay'),{
+    type:'doughnut',
+    data:{labels:['Public','Members Only'],datasets:[{data:[65,5],backgroundColor:[C.coral,C.gold],borderColor:'#1a2744',borderWidth:4,hoverOffset:10}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:2400,easing:'easeOutQuart'},
+      plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:14,font:{size:17},color:C.muted,padding:18}}},cutout:'48%'}
+  });
+  const ml=document.getElementById('members-list');ml.innerHTML='';
+  const catCol={'Hate/SPTV':C.gold,'Drama/SPTV':C.coral};
+  MEMBERS.forEach((m,i)=>{
+    const el=document.createElement('div');
+    el.style.cssText='display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--navy-l);border-radius:6px;border-left:3px solid var(--gold);opacity:0;transition:opacity .6s ease';
+    el.innerHTML=`<span style="font-family:JetBrains Mono,monospace;font-size:13px;color:rgba(232,93,59,.6);flex-shrink:0">${m.date}</span>
+      <span style="font-size:15px;color:var(--cream);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.title}</span>
+      <span class="badge" style="background:rgba(212,175,55,.15);color:${catCol[m.cat]||C.muted}">${m.cat}</span>
+      <span style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--muted)">${m.likes}♥</span>`;
+    ml.appendChild(el);
+    setTimeout(()=>el.style.opacity='1',i*120+300);
+  });
+}
+
+/* 9 */
+function b9(){
+  document.querySelectorAll('#s9 .stat-card').forEach(c=>c.classList.add('in'));
+  count('c-ls',22,1800);count('c-lsv',296574,2600);count('c-lsa',13480,2000);count('c-lsp',44359,2200);
+}
+
+/* 10 — top streams sorted with category */
+function b10(){
+  const list=document.getElementById('stream-list');list.innerHTML='';
+  const mx=LS_SORTED[0].v;
+  const ROW_H=42;
+  LS_SORTED.forEach((s,i)=>{
+    const pct=(s.v/mx*100).toFixed(1);
+    const col=CAT_COLOR[s.cat]||C.coral;
+    const el=document.createElement('div');
+    el.style.cssText=`display:flex;align-items:center;gap:16px;height:${ROW_H}px;opacity:0;transition:opacity .5s ease,transform .5s ease;transform:translateX(-12px)`;
+    el.innerHTML=`
+      <div style="font-family:Bebas Neue,sans-serif;font-size:28px;color:rgba(232,93,59,.32);width:40px;text-align:right;flex-shrink:0">${i+1}</div>
+      <div style="width:320px;height:28px;background:var(--navy-l);border-radius:3px;overflow:hidden;flex-shrink:0">
+        <div style="height:100%;width:0;background:${col};border-radius:3px;transition:width 1.6s cubic-bezier(.22,1,.36,1)" data-p="${pct}"></div>
+      </div>
+      <div style="font-family:JetBrains Mono,monospace;font-size:14px;color:var(--cream);width:68px;text-align:right;flex-shrink:0">${s.v.toLocaleString('en-US')}</div>
+      <div style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--muted);width:48px;flex-shrink:0">${s.k}♥</div>
+      <span class="badge" style="background:${col}22;color:${col};flex-shrink:0">${s.cat}</span>
+      <div style="font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">${s.date} · ${s.t}</div>`;
+    list.appendChild(el);
+    setTimeout(()=>{
+      el.style.opacity='1';el.style.transform='none';
+      setTimeout(()=>{el.querySelector('[data-p]').style.width=el.querySelector('[data-p]').dataset.p+'%';},80);
+    },i*80);
+  });
+}
+
+/* 11 — views + likes overlay (bars + line) */
+function b11(){
+  new Chart(document.getElementById('ch-vl'),{
+    type:'bar',
+    data:{
+      labels:LS_CHRON_L,
+      datasets:[
+        {type:'bar',label:'Views',data:LS_CHRON_V,
+         backgroundColor:LS_CHRON_V.map(v=>v===44359?C.gold:C.coral),
+         borderRadius:5,borderSkipped:false,yAxisID:'y',order:2},
+        {type:'line',label:'Likes',data:LS_CHRON_K,
+         borderColor:C.green,borderWidth:3,pointRadius:5,
+         pointBackgroundColor:C.green,tension:.4,fill:false,yAxisID:'y1',order:1}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:3000,easing:'easeOutQuart'},
+      plugins:{
+        legend:{display:true,labels:{boxWidth:14,font:{size:17},color:C.muted,padding:20}},
+        tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw.toLocaleString('en-US')}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:14},maxRotation:40,minRotation:30}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},position:'left',ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v,font:{size:14}},title:{display:true,text:'Views',color:C.coral,font:{size:14}}},
+        y1:{grid:{drawOnChartArea:false},position:'right',ticks:{font:{size:14}},title:{display:true,text:'Likes',color:C.green,font:{size:14}}}
+      }
+    }
+  });
+}
+
+/* 12 — full history */
+function b12(){
+  const trend=linReg(H_G);
+  new Chart(document.getElementById('ch-hist'),{
+    type:'bar',
+    data:{
+      labels:H_L,
+      datasets:[
+        {type:'bar',label:'Views Gained',data:H_G,
+         backgroundColor:H_G.map(v=>v>7000000?C.gold:'rgba(232,93,59,.6)'),
+         borderRadius:4,borderSkipped:false,order:2},
+        {type:'line',label:'Trend',data:trend,
+         borderColor:C.coral,borderWidth:2.5,
+         pointRadius:0,tension:.3,fill:false,order:1}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:6000,easing:'easeInOutQuart'},
+      plugins:{
+        legend:{display:true,labels:{boxWidth:14,font:{size:16},color:C.muted,padding:22}},
+        tooltip:{callbacks:{label:ctx=>ctx.dataset.type==='line'?'Trend: '+Math.round(ctx.raw/1000)+'K':ctx.raw.toLocaleString('en-US')+' views'}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{maxRotation:45,minRotation:30,font:{size:12},autoSkip:true,maxTicksLimit:18}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v>=1000000?(v/1000000).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':v,font:{size:14}}}
+      }
+    }
+  });
+}
+
+/* 13 — analysis */
+function b13(){
+  document.querySelectorAll('#s13 .finding-card').forEach(c=>c.classList.add('in'));
+  // finding-card uses inline transition-delay, just trigger opacity
+  document.querySelectorAll('#s13 .finding-card').forEach(c=>{
+    c.style.opacity='1';c.style.transform='none';
+  });
+}
+
+goTo(0);
+</script>
+</body>
+</html>
